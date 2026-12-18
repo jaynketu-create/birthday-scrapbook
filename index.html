@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8e9ef">
+  <meta name="description" content="A little scrapbook made with love.">
+  <title>Birthday Scrapbook</title>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+  <style>
+    :root { color-scheme: light; --pink:#d92e78; --ink:#6f1741; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; }
+    body {
+      min-height:100svh; display:flex; flex-direction:column; align-items:center;
+      background:radial-gradient(circle at 50% 15%,#fff9f5 0,#fcecf1 48%,#f5dce7 100%);
+      color:var(--ink); font-family:Georgia,'Times New Roman',serif;
+      overflow-x:hidden;
+    }
+    header { text-align:center; padding:22px 14px 8px; }
+    h1 { margin:0; font-size:clamp(21px,4vw,32px); letter-spacing:.04em; font-weight:600; }
+    .hint { margin:7px 0 0; font:13px/1.4 system-ui,sans-serif; color:#93627a; }
+    main { width:100%; flex:1; display:flex; align-items:center; justify-content:center; padding:12px 12px 8px; }
+    #book-wrap { width:min(96vw,1050px); height:min(72svh,760px); min-height:300px; display:flex; align-items:center; justify-content:center; }
+    #book { margin:auto; }
+    #book .page { background:#fff; }
+    #book .page img { display:block; width:100%; height:100%; object-fit:contain; }
+    .controls { display:flex; align-items:center; justify-content:center; gap:16px; padding:10px 12px calc(18px + env(safe-area-inset-bottom)); font:14px system-ui,sans-serif; }
+    button { border:0; border-radius:999px; background:var(--pink); color:white; padding:11px 18px; font-weight:600; cursor:pointer; box-shadow:0 5px 16px #b83d7040; }
+    button:disabled { opacity:.35; cursor:default; }
+    #counter { min-width:72px; text-align:center; color:#81415e; font-variant-numeric:tabular-nums; }
+    footer { padding:0 12px 12px; color:#a77b90; font:11px system-ui,sans-serif; text-align:center; }
+    @media (max-width:600px) {
+      header { padding-top:17px; }
+      #book-wrap { width:100vw; height:69svh; min-height:280px; }
+      .controls { gap:12px; }
+      button { padding:10px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>A Little Birthday Scrapbook</h1>
+    <p class="hint">Tap the corner or swipe to turn the pages ♡</p>
+  </header>
+  <main><div id="book-wrap"><div id="book" aria-label="Birthday scrapbook"></div></div></main>
+  <nav class="controls" aria-label="Book controls">
+    <button id="prev" type="button" aria-label="Previous page">← Back</button>
+    <span id="counter">Loading…</span>
+    <button id="next" type="button" aria-label="Next page">Next →</button>
+  </nav>
+  <footer>Made with love</footer>
+  <script>
+    const total = 20;
+    const images = Array.from({length:total}, (_,i) => `pages/page-${String(i+1).padStart(2,'0')}.jpg`);
+    const bookEl = document.getElementById('book');
+    const counter = document.getElementById('counter');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    let flip;
+    function update() {
+      if (!flip) return;
+      const current = flip.getCurrentPageIndex();
+      counter.textContent = `${Math.min(current+1,total)} / ${total}`;
+      prev.disabled = current <= 0;
+      next.disabled = current >= total-1;
+    }
+    function startBook() {
+      const w = Math.min(620, Math.max(280, Math.floor(window.innerWidth * .42)));
+      const h = Math.min(620, Math.max(280, Math.floor(window.innerHeight * .68)));
+      flip = new St.PageFlip(bookEl, {
+        width: 600, height: 600, size: 'stretch',
+        minWidth: 280, maxWidth: 1200, minHeight: 280, maxHeight: 1200,
+        autoSize: true, usePortrait: true, showCover: true,
+        mobileScrollSupport: false, drawShadow: true, maxShadowOpacity: .22,
+        flippingTime: 850, clickEventForward: true, useMouseEvents: true,
+        startPage: 0, disableFlipByClick: false
+      });
+      flip.loadFromImages(images);
+      flip.on('flip', update);
+      flip.on('init', update);
+      prev.addEventListener('click', () => flip.flipPrev());
+      next.addEventListener('click', () => flip.flipNext());
+      window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') flip.flipPrev();
+        if (e.key === 'ArrowRight') flip.flipNext();
+      });
+      update();
+    }
+    if (window.St && window.St.PageFlip) startBook();
+    else { counter.textContent = 'Please check your connection'; }
+  </script>
+</body>
+</html>
