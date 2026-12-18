@@ -52,7 +52,7 @@
   <footer>Made with love</footer>
   <script>
     const total = 20;
-    const images = Array.from({length:total}, (_,i) => `pages/page-${String(i+1).padStart(2,'0')}.jpg`);
+    const images = Array.from({length:total}, (_,i) => `page-${String(i+1).padStart(2,'0')}.jpg`);
     const bookEl = document.getElementById('book');
     const counter = document.getElementById('counter');
     const prev = document.getElementById('prev');
